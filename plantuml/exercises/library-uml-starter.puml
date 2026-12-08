@@ -27,19 +27,80 @@ abstract class Item {
   + getCatalogueNumber() : String
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
+interface Borrowable {
+  + getLoanPeriod() : int
+}
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+class Book {
+  - loanPeriod : int = 21
+  + getLoanPeriod() : int
+}
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
+class DVD {
+  - loanPeriod : int = 7
+  + getLoanPeriod() : int
+}
 
-' TODO: add the arrows between all of your types.
+class ReferenceItem {
+}
 
+class Member {
+  - memberNumber : String
+  - lateFee : double
+  + login(memberNumber : String) : boolean
+  + borrow(item : Borrowable) : Loan
+  + placeHold(item : Borrowable) : Hold
+  + waiveLateFee() : void
+}
+
+class Librarian {
+  + addItem(catalogue : Catalogue, item : Item) : void
+  + waiveLateFee(member : Member) : void
+}
+
+class Catalogue {
+  - items : List<Item>
+  - loans : List<Loan>
+  - holds : List<Hold>
+  + addItem(item : Item) : void
+  + findItem(catalogueNumber : String) : Item
+  + isOnLoan(item : Borrowable) : boolean
+  + addLoan(loan : Loan) : void
+  + addHold(hold : Hold) : void
+}
+
+class Hold {
+  - member : Member
+  - item : Borrowable
+}
+
+class Loan {
+  - member : Member
+  - item : Borrowable
+  - active : boolean
+  + isActive() : boolean
+}
+
+Item <|-- Book
+Item <|-- DVD
+Item <|-- ReferenceItem
+
+Borrowable <|.. Book
+Borrowable <|.. DVD
+
+Catalogue "1" o-- "0..*" Item
+
+Member "1" -- "0..*" Hold
+Borrowable "1" -- "0..*" Hold
+
+Member "1" -- "0..*" Loan
+Borrowable "1" -- "0..*" Loan
+
+Member ..> Catalogue
+Librarian ..> Catalogue
+Librarian ..> Member
+
+Catalogue "1" o-- "0..*" Loan
+Catalogue "1" o-- "0..*" Hold
 @enduml
